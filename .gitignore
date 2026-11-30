@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# on ignore les données lourdes et les poids (garde uniquement la structure)
+data/*
+!data/.gitkeep
+checkpoints/*.pt
+checkpoints/*.pth
+outputs/

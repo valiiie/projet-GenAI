@@ -1,0 +1,9 @@
+torch
+torchvision
+torchmetrics
+torch-fidelity
+numpy
+pandas
+matplotlib
+Pillow
+tqdm

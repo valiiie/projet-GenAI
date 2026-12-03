@@ -65,6 +65,35 @@ def load_project_inputs(
     }
 
 
+def load_project_generator(model_name: str, device: str | torch.device = "cpu") -> Callable[[Tensor, Tensor], Tensor]:
+    """Adapte les modèles cVAE et cGAN à evaluate_run(labels, seeds)."""
+    device = torch.device(device)
+    if model_name == "cVAE":
+        from src.models.vae import load_vae
+
+        model = load_vae(device=str(device))
+
+        def vae_batch(labels: Tensor, seeds: Tensor) -> Tensor:
+            noise = torch.stack([
+                torch.randn((model.latent_channels, 8, 8),
+                            generator=torch.Generator(device="cpu").manual_seed(int(seed)))
+                for seed in seeds.cpu().tolist()
+            ]).to(device)
+            return model.decode(noise, labels.to(device))
+
+        return vae_batch
+    if model_name == "cGAN":
+        from src.models.gan import generate_batch, load_gan
+
+        model = load_gan(device=str(device))
+
+        def gan_batch(labels: Tensor, seeds: Tensor) -> Tensor:
+            return generate_batch(labels, seeds, model=model)
+
+        return gan_batch
+    raise ValueError(f"Modèle inconnu : {model_name!r}")
+
+
 def _zero_one(images: Tensor, input_range: str) -> Tensor:
     if images.ndim != 4 or images.shape[1] != 3:
         raise ValueError("Images attendues : (N, 3, H, W)")

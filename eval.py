@@ -91,6 +91,16 @@ def load_project_generator(model_name: str, device: str | torch.device = "cpu") 
             return generate_batch(labels, seeds, model=model)
 
         return gan_batch
+    if model_name in ("DDPM", "DDIM"):
+        from src.models.diffusion import generate_batch, load_diffusion
+
+        model, process = load_diffusion(device=str(device))
+
+        def diffusion_batch(labels: Tensor, seeds: Tensor) -> Tensor:
+            return generate_batch(labels, seeds, model=model, process=process,
+                                  method=model_name.lower())
+
+        return diffusion_batch
     raise ValueError(f"Modèle inconnu : {model_name!r}")
 
 

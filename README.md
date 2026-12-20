@@ -4,6 +4,12 @@ Projet DATA & IA APP (parcours Image). Quatre niveaux entraînés sur les mêmes
 32 × 32 : VAE (niveau 0), GAN (niveau 1), diffusion DDPM/DDIM (niveau 2),
 diffusion latente avec décodeur VAE (niveau 3).
 
+## Livrables
+
+- **Rapport écrit** : [rapport_GenAI-v6.pdf](./rapport_GenAI-v6.pdf) *(adapter le nom et le chemin exact après ajout au dépôt)*
+- **Vidéo de présentation** (~3 min 30) : [video_presentation.mp4](./video_presentation.mp4) *(adapter le nom et le chemin exact après ajout au dépôt)*
+- **Formulaire du test humain à l'aveugle** : [Test à l'aveugle — visages cartoon (Google Forms)](https://docs.google.com/forms/d/e/1FAIpQLSd75VcNoUlp5GvUPmsmE7EoxShVb_iXOzXIZOKvlOAPGRdHnw/viewform)
+
 ## Données et protocole
 
 - Source : `brendanartley/cartoon-faces-googles-cartoon-set` (Cartoon Set,
@@ -12,7 +18,7 @@ diffusion latente avec décodeur VAE (niveau 3).
   lunettes ; 116 images par classe, soit 928 au total.
 - Train : 736, validation : 88, test : 104. Les fichiers
   `data/processed/train.pt`, `val.pt` et `test.pt` sont inclus dans le dépôt
-  pour reproduire exactement la séparation utilisée lors de l’évaluation.
+  pour reproduire exactement la séparation utilisée lors de l'évaluation.
 - Les 1 000 cas de `configs/seeds.json` sont fixés avant l'évaluation : mêmes
   classes, mêmes graines et même taille d'image pour tous les niveaux.
 - Le juge `checkpoints/judge.pt` est entraîné sur les vraies images, puis gelé.
@@ -32,7 +38,7 @@ Sur la machine de l'essai (RTX 4060, pilote 576.28), la version CPU de PyTorch
 a été remplacée par une version CUDA 12.6 :
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --force-reinstall torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+.\.venv\Scripts\python.exe -m pip install --force-reinstall torch==2.14.1 torchvision==0.29.1 --index-url [https://download.pytorch.org/whl/cu126](https://download.pytorch.org/whl/cu126)
 .\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available())"
 ```
 
@@ -41,8 +47,9 @@ mais les scripts peuvent aussi tourner sur CPU.
 
 ## Préparation et entraînement des variantes retenues
 
-Lancer les commandes séparément dans l'ordre. Les trois splits sont inclus ; le script de préparation permet de les recréer à partir du jeu de données d’origine. Contrôler que
-`git diff -- configs/seeds.json` reste vide avant toute comparaison.
+Lancer les commandes séparément dans l'ordre. Les trois splits sont inclus ; le
+script de préparation permet de les recréer à partir du jeu de données d'origine.
+Contrôler que `git diff -- configs/seeds.json` reste vide avant toute comparaison.
 
 ```powershell
 .\.venv\Scripts\python.exe data\prepare_data.py
@@ -58,8 +65,9 @@ Le checkpoint original `diffusion.pt`, sans métadonnée `beta_end`, conserve
 l'ancien planning (`beta_end=0.02`) pour les comparaisons historiques.
 L'échantillonnage DDIM et la perte ELBO du VAE sont implémentés dans le projet.
 
-Chaque entraînement a duré moins de 30 minutes sur la machine testée. Les checkpoints des variantes finales sont inclus dans le dépôt. Les commandes
-ci-dessus permettent de les réentraîner si nécessaire..
+Chaque entraînement a duré moins de 30 minutes sur la machine testée. Les
+checkpoints des variantes finales sont inclus dans le dépôt. Les commandes
+ci-dessus permettent de les réentraîner si nécessaire.
 
 ## Évaluation et résultats
 
@@ -99,10 +107,23 @@ correspondants (`train_time_sec`) ; DDIM réutilise le checkpoint DDPM.
 Les 25 PNG numérotés et le ZIP sont dans `outputs/blind_test_25/` ; la clé
 `private_key.csv` est séparée et ne doit pas être montrée aux participants.
 Le test demande de distinguer « image du jeu de données » et « image créée
-par nos modèles », avec au moins 10 répondants. Le formulaire peut être
-créé avec `creer_formulaire_test_aveugle.gs` une fois les PNG importés dans
-un dossier Google Drive. Documenter le nombre de réponses et leur taux de
-réussite dans le rapport une fois recueillies.
+par nos modèles », avec au moins 10 répondants.
+
+- **Formulaire en ligne** : [Test à l'aveugle — visages cartoon](https://docs.google.com/forms/d/e/1FAIpQLSd75VcNoUlp5GvUPmsmE7EoxShVb_iXOzXIZOKvlOAPGRdHnw/viewform)
+  (généré via `creer_formulaire_test_aveugle.gs` après import des PNG dans Google Drive).
+- **Résultats recueillis (`N = 21` répondants)** : sur l'ensemble des images
+  générées, **35,3 %** ont été jugées réelles (cible de 30 % atteinte), avec la
+  répartition suivante par modèle :
+
+| Modèle évalué (3 images) | Images jugées réelles |
+| --- | ---: |
+| GAN 300 | **50,8 %** |
+| DDPM 600 | 34,9 % |
+| VAE 200 | 28,6 % |
+| LDM + VAE 200 | 27,0 % |
+
+Le détail complet des réponses par image et de l'analyse humaine figure dans le
+rapport joint au dépôt.
 
 Les visages restent limités par la taille 32 × 32 et par 116 exemples par
 classe ; les lunettes et les détails du visage sont souvent confondus. La

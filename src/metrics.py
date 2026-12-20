@@ -16,7 +16,7 @@ from torch import Tensor
 
 def _batches(images: Tensor | Iterable[Tensor]) -> Iterable[Tensor]:
     if isinstance(images, Tensor):
-        yield images
+        yield from images.split(8)
     else:
         yield from images
 

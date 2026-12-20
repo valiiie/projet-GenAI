@@ -100,12 +100,13 @@ class NoisePredictor(nn.Module):
 
 
 class Diffusion:
-    def __init__(self, steps: int = STEPS, device: str | torch.device = "cpu"):
+    def __init__(self, steps: int = STEPS, device: str | torch.device = "cpu", beta_end: float = 0.1):
         if steps < 2:
             raise ValueError("Il faut au moins 2 pas de diffusion")
         self.device = torch.device(device)
         self.steps = steps
-        self.beta = torch.linspace(1e-4, 0.02, steps, device=self.device)
+        # 100 pas : alpha_bar final ~0.0056, assez proche d'un bruit pur.
+        self.beta = torch.linspace(1e-4, beta_end, steps, device=self.device)
         self.alpha = 1 - self.beta
         self.alpha_bar = self.alpha.cumprod(dim=0)
 
@@ -164,7 +165,8 @@ def load_diffusion(checkpoint_path: str | Path = CHECKPOINT_PATH, device: str = 
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     model = NoisePredictor(checkpoint["classes"]).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
-    return model.eval(), Diffusion(checkpoint["steps"], device)
+    # Les anciens poids, sans beta_end, conservent leur planning initial (0.02).
+    return model.eval(), Diffusion(checkpoint["steps"], device, beta_end=float(checkpoint.get("beta_end", 0.02)))
 
 
 @torch.no_grad()
@@ -238,7 +240,8 @@ def train_diffusion() -> None:
         writer.writeheader()
         writer.writerows(history)
     torch.save({"model_state_dict": model.state_dict(), "classes": CLASSES,
-                "steps": STEPS, "epochs": len(history), "seed": SEED,
+                "steps": STEPS, "beta_end": float(process.beta[-1].item()),
+                "epochs": len(history), "seed": SEED,
                 "train_time_sec": elapsed}, CHECKPOINT_PATH)
     print(f"Poids : {CHECKPOINT_PATH} | entraînement : {elapsed} s")
 

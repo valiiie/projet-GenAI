@@ -258,3 +258,10 @@ def evaluate_run(
             row["cases_unchanged"] = int((diff.abs() <= 1e-6).sum())
     _append_row(output_csv, row)
     return {"row": row, "case_scores": case_scores}
+
+
+if __name__ == "__main__":
+    # Lance la sélection finale avec le même protocole que les variantes.
+    from eval_final_selection import main
+
+    main()

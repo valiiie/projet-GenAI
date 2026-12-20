@@ -6,8 +6,8 @@ diffusion latente avec décodeur VAE (niveau 3).
 
 ## Livrables
 
-- **Rapport écrit** : [rapport_GenAI-v6.pdf](./rapport_GenAI-v6.pdf) *(adapter le nom et le chemin exact après ajout au dépôt)*
-- **Vidéo de présentation** (~3 min 30) : [video_presentation.mp4](./video_presentation.mp4) *(adapter le nom et le chemin exact après ajout au dépôt)*
+- **Rapport écrit** : Rapport_projet_GenAI
+- **Vidéo de présentation** 
 - **Formulaire du test humain à l'aveugle** : [Test à l'aveugle — visages cartoon (Google Forms)](https://docs.google.com/forms/d/e/1FAIpQLSd75VcNoUlp5GvUPmsmE7EoxShVb_iXOzXIZOKvlOAPGRdHnw/viewform)
 
 ## Données et protocole
